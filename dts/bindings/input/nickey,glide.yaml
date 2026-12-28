@@ -1,6 +1,6 @@
 description: |
   Keep the pointer or the scroll moving for a moment after the finger leaves the pad.
-  Works like the IQS9151 driver inertia used by LalaPadGen2. Values are raw pad counts.
+  Works like the IQS9151 driver inertia used by zmk-config-nickey44a-yupad. Values are raw pad counts.
 compatible: "nickey,glide"
 include: ip_zero_param.yaml
 properties:
@@ -15,12 +15,16 @@ properties:
     default: 950
   scroll-decay:
     type: int
-    default: 980
+    default: 940
+  scroll-gain-percent:
+    type: int
+    default: 30
+    description: Glide start speed in percent of the finger speed
   cursor-min-speed:
     type: int
-    default: 8
+    default: 16
     description: Average counts per 10 ms needed to start the pointer glide
   scroll-min-speed:
     type: int
-    default: 3
+    default: 6
     description: Average counts per 10 ms needed to start the scroll glide
