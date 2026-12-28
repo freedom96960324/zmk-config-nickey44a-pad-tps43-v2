@@ -33,14 +33,6 @@
 };
 
 / {
-    /* Two-finger hold -> right button. A two-finger tap is already a right click. */
-    left_hold_mapper: left_hold_mapper {
-        compatible = "zmk,input-processor-code-mapper";
-        #input-processor-cells = <0>;
-        type = <INPUT_EV_KEY>;
-        map = <INPUT_BTN_3 INPUT_BTN_1>;
-    };
-
     split_inputs {
         #address-cells = <1>;
         #size-cells = <0>;
@@ -49,7 +41,6 @@
             compatible = "zmk,input-split";
             reg = <0>;
             device = <&left_tps43>;
-            input-processors = <&left_hold_mapper>;
         };
     };
 };
@@ -84,8 +75,7 @@
         sensitivity = <100>;
         /* Keep raw deltas until the central can accumulate fractions. */
         scroll-sensitivity = <100>;
-        hold-time = <300>;
-        multi-hold-ms = <400>;
+        hold-time = <500>;
         enable-power-management;
         /* Keep physical vertical motion on WHEEL: no controller XY swap. */
         invert-x;
