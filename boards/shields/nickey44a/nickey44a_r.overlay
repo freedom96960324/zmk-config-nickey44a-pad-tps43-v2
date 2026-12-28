@@ -7,14 +7,14 @@
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
 /*
- * Pointer and scroll distance per mm of finger travel match LalaPadGen2.
- * LalaPadGen2: 57.5 counts/mm, 1/5 and 1/12 (slow layers 1/15 and 1/40).
- * TPS43:       46 counts/mm,   1/4 and 5/48 (slow layers 1/12 and 1/32).
+ * Same feel as zmk-config-nickey44a-yupad, which was matched to LalaPadGen2:
+ * about 11.5 pointer counts and 4.8 scroll counts per mm of finger travel.
+ * TPS43 gives about 46 raw counts/mm. Layer 1: pointer 2/3, scroll 2x.
  */
 #define PAD_CURSOR 1 4
 #define PAD_SCROLL 5 48
-#define PAD_CURSOR_SLOW 1 12
-#define PAD_SCROLL_SLOW 1 32
+#define PAD_CURSOR_LAYER1 1 6
+#define PAD_SCROLL_LAYER1 5 24
 
 /*
  * TPS43 FPC breakout wiring:
@@ -94,14 +94,14 @@
                            <&zip_scroll_snap>,
                            <&zip_xy_scaler PAD_CURSOR>, <&zip_scroll_scaler PAD_SCROLL>;
 
-        slow_layers {
-            layers = <1 2>;
+        snipe_layer {
+            layers = <1>;
             input-processors = <&drag_modifiers>, <&left_glide>,
                                <&left_tps43_orientation (INPUT_TRANSFORM_X_INVERT |
                                                       INPUT_TRANSFORM_Y_INVERT)>,
                                <&zip_scroll_snap>,
-                               <&zip_xy_scaler PAD_CURSOR_SLOW>,
-                               <&zip_scroll_scaler PAD_SCROLL_SLOW>;
+                               <&zip_xy_scaler PAD_CURSOR_LAYER1>,
+                               <&zip_scroll_scaler PAD_SCROLL_LAYER1>;
         };
     };
 
@@ -113,6 +113,14 @@
         y-codes = <INPUT_REL_Y INPUT_REL_WHEEL>;
     };
 
+    /* The right pad scrolls vertically only. The left pad does both. */
+    vertical_only: vertical_only {
+        compatible = "zmk,input-processor-scaler";
+        #input-processor-cells = <2>;
+        type = <INPUT_EV_REL>;
+        codes = <INPUT_REL_HWHEEL>;
+    };
+
     tps43_listener: tps43_listener {
         compatible = "zmk,input-listener";
         device = <&tps43>;
@@ -121,18 +129,18 @@
                            <&tps43_orientation (INPUT_TRANSFORM_XY_SWAP |
                                              INPUT_TRANSFORM_X_INVERT |
                                              INPUT_TRANSFORM_Y_INVERT)>,
-                           <&zip_scroll_snap>,
+                           <&vertical_only 0 1>,
                            <&zip_xy_scaler PAD_CURSOR>, <&zip_scroll_scaler PAD_SCROLL>;
 
-        slow_layers {
-            layers = <1 2>;
+        snipe_layer {
+            layers = <1>;
             input-processors = <&drag_modifiers>, <&right_glide>,
                                <&tps43_orientation (INPUT_TRANSFORM_XY_SWAP |
                                                  INPUT_TRANSFORM_X_INVERT |
                                                  INPUT_TRANSFORM_Y_INVERT)>,
-                               <&zip_scroll_snap>,
-                               <&zip_xy_scaler PAD_CURSOR_SLOW>,
-                               <&zip_scroll_scaler PAD_SCROLL_SLOW>;
+                               <&vertical_only 0 1>,
+                               <&zip_xy_scaler PAD_CURSOR_LAYER1>,
+                               <&zip_scroll_scaler PAD_SCROLL_LAYER1>;
         };
     };
 };
