@@ -75,6 +75,13 @@
         /* Keep raw deltas until the central can accumulate fractions. */
         scroll-sensitivity = <100>;
         hold-time = <250>;
+        /*
+         * Never enter the low-power modes (255): through the 1 mm cover the pad
+         * was slow to notice a finger. It still suspends when the keyboard sleeps.
+         */
+        report-rate-idle-touch = <20>;
+        report-rate-idle = <40>;
+        timeout-idle = <255>;
         enable-power-management;
         /* Keep physical vertical motion on WHEEL: no controller XY swap. */
         invert-x;
