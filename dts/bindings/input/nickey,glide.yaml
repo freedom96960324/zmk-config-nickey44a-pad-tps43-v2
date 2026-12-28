@@ -1,0 +1,26 @@
+description: |
+  Keep the pointer or the scroll moving for a moment after the finger leaves the pad.
+  Works like the IQS9151 driver inertia used by LalaPadGen2. Values are raw pad counts.
+compatible: "nickey,glide"
+include: ip_zero_param.yaml
+properties:
+  cursor:
+    type: boolean
+    description: Glide the pointer after a one-finger flick
+  scroll:
+    type: boolean
+    description: Glide the scroll after a two-finger flick
+  cursor-decay:
+    type: int
+    default: 950
+  scroll-decay:
+    type: int
+    default: 980
+  cursor-min-speed:
+    type: int
+    default: 8
+    description: Average counts per 10 ms needed to start the pointer glide
+  scroll-min-speed:
+    type: int
+    default: 3
+    description: Average counts per 10 ms needed to start the scroll glide
