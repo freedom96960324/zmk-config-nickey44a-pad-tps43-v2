@@ -61,21 +61,20 @@
         rst-gpios = <&gpio0 19 GPIO_ACTIVE_HIGH>;
         rdy-gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
 
-        /* Move = pointer, tap = left click, rest the finger still = hold for a drag. */
+        /* Same gestures as the right pad. The right half makes the hold for drags. */
         single-tap;
-        press-and-hold;
         three-tap-ms = <250>;
         two-finger-tap;
         scroll;
         /* Content follows the fingers, like the right pad. */
-        invert-scroll-y;
+        invert-scroll-x;
 
         filter-settings = <0x0B>;
         filter-dynamic-bottom = <5>;
         sensitivity = <100>;
         /* Keep raw deltas until the central can accumulate fractions. */
         scroll-sensitivity = <100>;
-        hold-time = <500>;
+        hold-time = <250>;
         enable-power-management;
         /* Keep physical vertical motion on WHEEL: no controller XY swap. */
         invert-x;
