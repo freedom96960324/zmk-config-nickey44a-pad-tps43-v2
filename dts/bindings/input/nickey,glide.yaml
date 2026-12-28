@@ -10,6 +10,16 @@ properties:
   scroll:
     type: boolean
     description: Glide the scroll after a two-finger flick
+  tap-drag:
+    type: boolean
+    description: Tap, then touch again to drag (select text). Two quick taps double click.
+  axis-lock:
+    type: boolean
+    description: Keep each two-finger scroll on one axis
+  hold-ms:
+    type: int
+    default: 0
+    description: Hold the left button after a finger rests this long. Zero disables.
   cursor-decay:
     type: int
     default: 950
