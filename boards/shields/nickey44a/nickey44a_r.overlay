@@ -1,17 +1,20 @@
 #include "nickey44a.dtsi"
 #include <input/processors.dtsi>
+#include <scroll-snap.dtsi>
 #include <dt-bindings/pinctrl/nrf-pinctrl.h>
 #include <dt-bindings/zmk/input_transform.h>
 #include <dt-bindings/zmk/keys.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
-/* 80 raw counts per notch: 16 HID substeps, or one legacy wheel step. */
-#ifndef NICKEY_SCROLL_DIVISOR
-#define NICKEY_SCROLL_DIVISOR 5
-#endif
-
-/* Swipe detection runs on raw samples (formerly 8 at 5% sensitivity). */
-#define NICKEY_SWIPE_THRESHOLD 160
+/*
+ * Pointer and scroll distance per mm of finger travel match LalaPadGen2.
+ * LalaPadGen2: 57.5 counts/mm, 1/5 and 1/12 (slow layers 1/15 and 1/40).
+ * TPS43:       46 counts/mm,   1/4 and 5/48 (slow layers 1/12 and 1/32).
+ */
+#define PAD_CURSOR 1 4
+#define PAD_SCROLL 5 48
+#define PAD_CURSOR_SLOW 1 12
+#define PAD_SCROLL_SLOW 1 32
 
 /*
  * TPS43 FPC breakout wiring:
@@ -60,10 +63,46 @@
         pointer = <&tps43>;
     };
 
+    left_glide: left_glide {
+        compatible = "nickey,glide";
+        #input-processor-cells = <0>;
+        cursor;
+    };
+
+    right_glide: right_glide {
+        compatible = "nickey,glide";
+        #input-processor-cells = <0>;
+        cursor;
+        scroll;
+    };
+
+    /* The left pad is mounted 180 degrees from the right one. */
+    left_tps43_orientation: left_tps43_orientation {
+        compatible = "zmk,input-processor-transform";
+        #input-processor-cells = <1>;
+        type = <INPUT_EV_REL>;
+        x-codes = <INPUT_REL_X>;
+        y-codes = <INPUT_REL_Y>;
+    };
+
     left_tps43_listener: left_tps43_listener {
         compatible = "zmk,input-listener";
         device = <&left_tps43_split>;
-        input-processors = <&drag_modifiers>, <&zip_scroll_scaler 1 NICKEY_SCROLL_DIVISOR>;
+        input-processors = <&drag_modifiers>, <&left_glide>,
+                           <&left_tps43_orientation (INPUT_TRANSFORM_X_INVERT |
+                                                  INPUT_TRANSFORM_Y_INVERT)>,
+                           <&zip_scroll_snap>,
+                           <&zip_xy_scaler PAD_CURSOR>, <&zip_scroll_scaler PAD_SCROLL>;
+
+        slow_layers {
+            layers = <1 2>;
+            input-processors = <&drag_modifiers>, <&left_glide>,
+                               <&left_tps43_orientation (INPUT_TRANSFORM_X_INVERT |
+                                                      INPUT_TRANSFORM_Y_INVERT)>,
+                               <&zip_scroll_snap>,
+                               <&zip_xy_scaler PAD_CURSOR_SLOW>,
+                               <&zip_scroll_scaler PAD_SCROLL_SLOW>;
+        };
     };
 
     tps43_orientation: tps43_orientation {
@@ -74,37 +113,26 @@
         y-codes = <INPUT_REL_Y INPUT_REL_WHEEL>;
     };
 
-    tps43_touch_swipe: tps43_touch_swipe {
-        compatible = "zmk,input-processor-touch-swipe";
-        #input-processor-cells = <0>;
-        hwheel-code = <INPUT_REL_HWHEEL>;
-        wheel-code = <INPUT_REL_WHEEL>;
-        touch-code = <INPUT_BTN_TOUCH>;
-        threshold = <NICKEY_SWIPE_THRESHOLD>;
-        axis-ratio = <2>;
-        left-keycode = <C_AC_BACK>;
-        right-keycode = <C_AC_FORWARD>;
-        override-layer = <1>;
-        /* Physical right swipe is negative after orientation correction. */
-        override-left-keycode = <LC(TAB)>;
-        override-right-keycode = <LC(LS(TAB))>;
-    };
-
     tps43_listener: tps43_listener {
         compatible = "zmk,input-listener";
         device = <&tps43>;
         /* Correct the measured controller output: left -> down, down -> left. */
-        input-processors = <&drag_modifiers>,
+        input-processors = <&drag_modifiers>, <&right_glide>,
                            <&tps43_orientation (INPUT_TRANSFORM_XY_SWAP |
                                              INPUT_TRANSFORM_X_INVERT |
                                              INPUT_TRANSFORM_Y_INVERT)>,
-                           <&tps43_touch_swipe>,
-                           <&zip_scroll_scaler 1 NICKEY_SCROLL_DIVISOR>;
+                           <&zip_scroll_snap>,
+                           <&zip_xy_scaler PAD_CURSOR>, <&zip_scroll_scaler PAD_SCROLL>;
 
-        snipe_layer {
-            layers = <1>;
-            process-next;
-            input-processors = <&zip_xy_scaler 2 3>;
+        slow_layers {
+            layers = <1 2>;
+            input-processors = <&drag_modifiers>, <&right_glide>,
+                               <&tps43_orientation (INPUT_TRANSFORM_XY_SWAP |
+                                                 INPUT_TRANSFORM_X_INVERT |
+                                                 INPUT_TRANSFORM_Y_INVERT)>,
+                               <&zip_scroll_snap>,
+                               <&zip_xy_scaler PAD_CURSOR_SLOW>,
+                               <&zip_scroll_scaler PAD_SCROLL_SLOW>;
         };
     };
 };
