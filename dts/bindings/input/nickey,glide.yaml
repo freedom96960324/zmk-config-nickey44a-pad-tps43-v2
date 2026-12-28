@@ -1,0 +1,40 @@
+description: |
+  Keep the pointer or the scroll moving for a moment after the finger leaves the pad.
+  Works like the IQS9151 driver inertia used by zmk-config-nickey44a-yupad. Values are raw pad counts.
+compatible: "nickey,glide"
+include: ip_zero_param.yaml
+properties:
+  cursor:
+    type: boolean
+    description: Glide the pointer after a one-finger flick
+  scroll:
+    type: boolean
+    description: Glide the scroll after a two-finger flick
+  tap-drag:
+    type: boolean
+    description: Tap, then touch again to drag (select text). Two quick taps double click.
+  axis-lock:
+    type: boolean
+    description: Keep each two-finger scroll on one axis
+  hold-ms:
+    type: int
+    default: 0
+    description: Hold the left button after a finger rests this long. Zero disables.
+  cursor-decay:
+    type: int
+    default: 950
+  scroll-decay:
+    type: int
+    default: 940
+  scroll-gain-percent:
+    type: int
+    default: 30
+    description: Glide start speed in percent of the finger speed
+  cursor-min-speed:
+    type: int
+    default: 16
+    description: Average counts per 10 ms needed to start the pointer glide
+  scroll-min-speed:
+    type: int
+    default: 6
+    description: Average counts per 10 ms needed to start the scroll glide

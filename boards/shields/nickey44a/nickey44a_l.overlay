@@ -33,28 +33,6 @@
 };
 
 / {
-    left_swipe_axis_mapper: left_swipe_axis_mapper {
-        compatible = "zmk,input-processor-code-mapper";
-        #input-processor-cells = <0>;
-        type = <INPUT_EV_REL>;
-        map = <INPUT_REL_HWHEEL INPUT_REL_DIAL>;
-    };
-
-    left_wheel_to_hwheel: left_wheel_to_hwheel {
-        compatible = "zmk,input-processor-code-mapper";
-        #input-processor-cells = <0>;
-        type = <INPUT_EV_REL>;
-        map = <INPUT_REL_WHEEL INPUT_REL_HWHEEL>;
-    };
-
-    left_middle_click_mapper: left_middle_click_mapper {
-        compatible = "zmk,input-processor-code-mapper";
-        #input-processor-cells = <0>;
-        type = <INPUT_EV_KEY>;
-        /* Two-finger tap -> middle, two-finger hold -> right. */
-        map = <INPUT_BTN_1 INPUT_BTN_2>, <INPUT_BTN_3 INPUT_BTN_1>;
-    };
-
     split_inputs {
         #address-cells = <1>;
         #size-cells = <0>;
@@ -63,11 +41,6 @@
             compatible = "zmk,input-split";
             reg = <0>;
             device = <&left_tps43>;
-            /* Keep swipe motion distinct from the mapped horizontal scroll. */
-            input-processors = <&zip_xy_scaler 0 1>,
-                               <&left_swipe_axis_mapper>,
-                               <&left_wheel_to_hwheel>,
-                               <&left_middle_click_mapper>;
         };
     };
 };
@@ -88,12 +61,12 @@
         rst-gpios = <&gpio0 19 GPIO_ACTIVE_HIGH>;
         rdy-gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
 
-        press-and-hold;
+        /* Same gestures as the right pad. The right half makes the hold for drags. */
+        single-tap;
+        three-tap-ms = <250>;
         two-finger-tap;
         scroll;
-        /* Reverse vertical gestures before WHEEL is mapped to HWHEEL. */
-        invert-scroll-y;
-        /* Match physical left/right after the controller's invert-x. */
+        /* Content follows the fingers, like the right pad. */
         invert-scroll-x;
 
         filter-settings = <0x0B>;
@@ -101,8 +74,14 @@
         sensitivity = <100>;
         /* Keep raw deltas until the central can accumulate fractions. */
         scroll-sensitivity = <100>;
-        hold-time = <70>;
-        multi-hold-ms = <200>;
+        hold-time = <250>;
+        /*
+         * Never enter the low-power modes (255): through the 1 mm cover the pad
+         * was slow to notice a finger. It still suspends when the keyboard sleeps.
+         */
+        report-rate-idle-touch = <20>;
+        report-rate-idle = <40>;
+        timeout-idle = <255>;
         enable-power-management;
         /* Keep physical vertical motion on WHEEL: no controller XY swap. */
         invert-x;
