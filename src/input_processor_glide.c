@@ -8,11 +8,11 @@
 #include <drivers/input_processor.h>
 #include <zmk/hid.h>
 
-/* Same timing as the IQS9151 driver: 10 ms steps, 60 ms window, 3 s at most. */
+/* Same timing as the yuPad43 (IQS9151) driver: 10 ms steps, 60 ms window, 3 s at most. */
 #define TICK_MS 10
 #define WINDOW_MS 60
 #define MAX_MS 3000
-/* 35 ms in LalaPadGen2. Two fingers rarely leave together, and this waits for both. */
+/* 35 ms in that driver. Two fingers rarely leave together, and this waits for both. */
 #define STALE_MS 60
 #define SAMPLES 24
 #define Q8(v) ((int32_t)(v) * 256)
@@ -24,7 +24,7 @@ struct sample {
 
 struct glide_config {
     bool cursor, scroll;
-    int cursor_decay, scroll_decay, cursor_min, scroll_min;
+    int cursor_decay, scroll_decay, scroll_gain, cursor_min, scroll_min;
 };
 
 struct glide_data {
@@ -80,8 +80,9 @@ static bool launch(struct glide_data *d, const struct glide_config *cfg, int64_t
     if ((abs(x) + abs(y)) * TICK_MS / span < (d->scrolled ? cfg->scroll_min : cfg->cursor_min)) {
         return false;
     }
-    d->vx = Q8(x) * TICK_MS / span;
-    d->vy = Q8(y) * TICK_MS / span;
+    int gain = d->scrolled ? cfg->scroll_gain : 100;
+    d->vx = Q8(x) * TICK_MS / span * gain / 100;
+    d->vy = Q8(y) * TICK_MS / span * gain / 100;
     d->ax = d->ay = 0;
     d->elapsed = 0;
     d->scroll_glide = d->scrolled;
@@ -198,6 +199,7 @@ static const struct zmk_input_processor_driver_api api = {.handle_event = observ
         .scroll = DT_INST_PROP(n, scroll),                                                         \
         .cursor_decay = DT_INST_PROP(n, cursor_decay),                                             \
         .scroll_decay = DT_INST_PROP(n, scroll_decay),                                             \
+        .scroll_gain = DT_INST_PROP(n, scroll_gain_percent),                                       \
         .cursor_min = DT_INST_PROP(n, cursor_min_speed),                                           \
         .scroll_min = DT_INST_PROP(n, scroll_min_speed),                                           \
     };                                                                                             \
