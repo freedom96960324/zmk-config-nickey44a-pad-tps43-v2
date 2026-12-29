@@ -7,6 +7,7 @@
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <drivers/input_processor.h>
 #include <zmk/hid.h>
+#include <zmk/keymap.h>
 
 /* Same timing as the yuPad43 (IQS9151) driver: 10 ms steps, 60 ms window, 3 s at most. */
 #define TICK_MS 10
@@ -39,7 +40,7 @@ struct sample {
 
 struct glide_config {
     bool cursor, scroll, tap_drag, axis_lock;
-    int hold_ms;
+    int hold_ms, still_layer;
     int cursor_decay, scroll_decay, scroll_gain, cursor_min, scroll_min;
 };
 
@@ -79,9 +80,14 @@ static void push(struct glide_data *d, int64_t now, int x, int y) {
     d->count = MIN(d->count + 1, SAMPLES);
 }
 
+/* Layers such as a slow layer can keep the scroll from gliding. */
+static bool scroll_glides(const struct glide_config *cfg) {
+    return cfg->scroll && !(cfg->still_layer >= 0 && zmk_keymap_layer_active(cfg->still_layer));
+}
+
 /* Called with the lock held. Returns true when a glide should start. */
 static bool launch(struct glide_data *d, const struct glide_config *cfg, int64_t now) {
-    if (d->pressed || !(d->scrolled ? cfg->scroll : cfg->cursor)) {
+    if (d->pressed || !(d->scrolled ? scroll_glides(cfg) : cfg->cursor)) {
         return false;
     }
     int32_t x = 0, y = 0;
@@ -125,6 +131,9 @@ static void tick(struct k_work *work) {
 
     k_spinlock_key_t key = k_spin_lock(&d->lock);
     scroll = d->scroll_glide;
+    if (d->running && scroll && !scroll_glides(cfg)) {
+        d->running = false;
+    }
     if (d->running && !scroll && zmk_hid_get_mouse_report()->body.buttons) {
         d->running = false; /* Never pull a drag away from its target. */
     }
@@ -385,6 +394,7 @@ static const struct zmk_input_processor_driver_api api = {.handle_event = observ
         .tap_drag = DT_INST_PROP(n, tap_drag),                                                     \
         .axis_lock = DT_INST_PROP(n, axis_lock),                                                   \
         .hold_ms = DT_INST_PROP(n, hold_ms),                                                       \
+        .still_layer = DT_INST_PROP(n, scroll_still_layer),                                        \
         .cursor_decay = DT_INST_PROP(n, cursor_decay),                                             \
         .scroll_decay = DT_INST_PROP(n, scroll_decay),                                             \
         .scroll_gain = DT_INST_PROP(n, scroll_gain_percent),                                       \
