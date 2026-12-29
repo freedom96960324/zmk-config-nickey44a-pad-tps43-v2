@@ -20,6 +20,10 @@ properties:
     type: int
     default: 0
     description: Hold the left button after a finger rests this long. Zero disables.
+  scroll-still-layer:
+    type: int
+    default: -1
+    description: The scroll does not glide while this layer is active. -1 means never.
   cursor-decay:
     type: int
     default: 950
