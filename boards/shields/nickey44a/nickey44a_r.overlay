@@ -6,13 +6,13 @@
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
 /*
- * TPS43 gives about 46 raw counts/mm. Scroll matches zmk-config-nickey44a-yupad
- * and LalaPadGen2 (about 4.8 counts/mm). Layer 1: pointer 2/3, scroll 2x.
+ * TPS43 gives about 46 raw counts/mm. Layer 1 is the calm layer: pointer 2/3,
+ * half the scroll (about 4.8 counts/mm, like LalaPadGen2) and no scroll glide.
  */
 #define PAD_CURSOR 1 2
-#define PAD_SCROLL 5 48
+#define PAD_SCROLL 5 24
 #define PAD_CURSOR_LAYER1 1 3
-#define PAD_SCROLL_LAYER1 5 24
+#define PAD_SCROLL_LAYER1 5 48
 
 /*
  * TPS43 FPC breakout wiring:
@@ -76,6 +76,7 @@
         #input-processor-cells = <0>;
         cursor;
         scroll;
+        scroll-still-layer = <1>;
         tap-drag;
     };
 
