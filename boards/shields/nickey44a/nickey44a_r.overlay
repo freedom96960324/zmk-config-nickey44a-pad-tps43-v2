@@ -12,6 +12,8 @@
 #define PAD_CURSOR 1 2
 #define PAD_SCROLL 5 24
 #define PAD_CURSOR_LAYER1 1 3
+/* On layer 1 the right pointer runs at half the speed of the left one. */
+#define PAD_CURSOR_LAYER1_RIGHT 1 6
 #define PAD_SCROLL_LAYER1 5 48
 
 /*
@@ -128,7 +130,7 @@
                                                  INPUT_TRANSFORM_X_INVERT |
                                                  INPUT_TRANSFORM_Y_INVERT)>,
                                <&vertical_only 0 1>,
-                               <&zip_xy_scaler PAD_CURSOR_LAYER1>,
+                               <&zip_xy_scaler PAD_CURSOR_LAYER1_RIGHT>,
                                <&zip_scroll_scaler PAD_SCROLL_LAYER1>;
         };
     };
